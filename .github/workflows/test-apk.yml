@@ -4,14 +4,25 @@ name: Mika Dev APK
 on:
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'gradle/**'
+      - '.github/workflows/test-apk.yml'
+      - 'build.gradle*'
+      - 'settings.gradle*'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradlew.bat'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Do not cancel an APK build just because another commit is pushed.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   apk:
@@ -45,9 +56,9 @@ jobs:
           zipalign -c -v 4 "dist/test-apk/${task_apk_name}"
           (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           {
-            printf '%s\n' '## Mika Dev test APK'
-            printf '%s\n' 'Download the Mika-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.dev. It installs alongside Mika; configure its model and phone permissions separately.'
+            printf '%s\\n' '## Mika Dev test APK'
+            printf '%s\\n' 'Download the Mika-Dev artifact below, unzip it, and install the APK.'
+            printf '%s\\n' 'Package: com.wangzan101.mika.dev. It installs alongside Mika; configure its model and phone permissions separately.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7
