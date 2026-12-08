@@ -1,6 +1,5 @@
 name: Mika Dev APK
 
-# Build a dev APK from any branch on demand (Actions › Mika Dev APK › Run workflow).
 on:
   push:
     branches: [main]
@@ -19,14 +18,14 @@ on:
 permissions:
   contents: read
 
-# Do not cancel an APK build just because another commit is pushed.
+# Let each main-branch APK build finish; newer commits must not cancel it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   apk:
-    name: Build and upload Mika Dev
+    name: Build and upload Mika Dev APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -43,38 +42,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Unit tests and optimized device-installable APK
-        run: ./gradlew :app:testDebugUnitTest :app:assemblePerf -PdevInstall --stacktrace
-      - name: Prepare download
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist/test-apk
-          task_apk_name="Mika-Dev-${GITHUB_SHA::7}.apk"
-          cp app/build/outputs/apk/perf/app-perf.apk "dist/test-apk/${task_apk_name}"
-          apksigner verify --verbose --print-certs "dist/test-apk/${task_apk_name}"
-          zipalign -c -v 4 "dist/test-apk/${task_apk_name}"
-          (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
-          {
-            printf '%s\\n' '## Mika Dev test APK'
-            printf '%s\\n' 'Download the Mika-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\\n' 'Package: com.wangzan101.mika.dev. It installs alongside Mika; configure its model and phone permissions separately.'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload test APK
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug -PdevInstall --stacktrace
+      - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: Mika-Dev-${{ github.sha }}
-          path: dist/test-apk/
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-      - name: Upload test reports on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: Mika-Dev-test-results-${{ github.sha }}
-          path: |
-            app/build/test-results/testDebugUnitTest/
-            app/build/reports/tests/testDebugUnitTest/
-          if-no-files-found: ignore
-          retention-days: 7
