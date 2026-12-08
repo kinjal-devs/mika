@@ -121,14 +121,13 @@ internal fun CapsuleController.CapsuleOverlay() {
         // 从半圆拖出来这一下直接到位(instant)
         OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
             onClosed = { finishTuck() }, instant = revealInstant) {
-            CapsuleContent(
+            MikaIslandContent(
                 v,
                 onTap = ::tapCapsule,
                 onSendScreen = ::previewScreen,
                 flash = flash,
                 onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
                 onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
-                side = dock.side,
                 tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensMika = n?.opensMika == true),
                 onSwapSide = if (v.kind == CapsuleKind.HandedOver) null else ::swapSide,
                 alpha = alpha,
