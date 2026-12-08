@@ -129,7 +129,7 @@ internal fun CapsuleController.CapsuleOverlay() {
                 onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
                 onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
                 tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensMika = n?.opensMika == true),
-                onSwapSide = if (v.kind == CapsuleKind.HandedOver) null else ::swapSide,
+                onSwapSide = null,
                 alpha = alpha,
                 holding = talking && talk.byTouch,
                 onTalk = if (canTalk()) ::toggleTalk else null,
