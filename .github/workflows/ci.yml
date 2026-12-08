@@ -94,6 +94,14 @@ jobs:
       # 单测、调试包、设备测试编译（不执行）和 Lint，命令见 tools/check.sh。
       - name: Unit tests, debug build, device test compilation and lint
         run: tools/check.sh app
+      - name: Publish installable debug APK
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
