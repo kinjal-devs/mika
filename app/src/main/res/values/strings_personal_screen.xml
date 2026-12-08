@@ -10,8 +10,8 @@
     <string name="personal_status_partial">Partially complete</string>
     <string name="personal_status_incomplete">Incomplete</string>
     <string name="personal_send_failed">Couldn’t send. Please try again.</string>
-    <string name="personal_welcome_title">Keep the conversation going.</string>
-    <string name="personal_welcome_body">Ideas, everyday life, and the things you ask me to do.\nCome back anytime and pick up where we left off.</string>
+    <string name="personal_welcome_title">I’m ALVIS. Let’s get started.</string>
+    <string name="personal_welcome_body">Your personal AI assistant in Mika. Talk through ideas, ask questions, or give me a task.\nI’ll keep the conversation connected so you can pick up where we left off.</string>
     <string name="personal_view_model">View current model</string>
     <string name="personal_received">Received</string>
     <string name="personal_view_task">View task</string>
