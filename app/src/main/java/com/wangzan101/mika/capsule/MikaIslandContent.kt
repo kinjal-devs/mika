@@ -1,6 +1,8 @@
 package com.wangzan101.mika.capsule
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +16,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -46,11 +50,19 @@ internal fun MikaIslandContent(
     tapLabel: String = CapsuleCopy.describe(view),
     alpha: Float = 1f,
     holding: Boolean = false,
+    flash: Int = 0,
     onSwapSide: (() -> Unit)? = null,
     onSendScreen: (() -> Unit)? = null,
     onTalk: (() -> Unit)? = null,
     talkLabel: String = "",
 ) {
+    val flashGlow = remember { Animatable(0f) }
+    LaunchedEffect(flash) {
+        if (flash > 0) {
+            flashGlow.snapTo(0.85f)
+            flashGlow.animateTo(0f, tween(320))
+        }
+    }
     val needsAttention = view.kind.needsYou
     val active = view.kind.active
     val accent = when {
@@ -79,7 +91,7 @@ internal fun MikaIslandContent(
             .background(Color(0xFF080B10))
             .border(
                 width = if (holding) 1.5.dp else 1.dp,
-                color = if (holding) Color(0xFF62B5FF) else Color.White.copy(alpha = 0.12f),
+                color = when { holding -> Color(0xFF62B5FF); flashGlow.value > 0f -> Color.White.copy(alpha = flashGlow.value); else -> Color.White.copy(alpha = 0.12f) },
                 shape = RoundedCornerShape(28.dp),
             )
             .clickable(role = Role.Button, onClickLabel = tapLabel, onClick = onTap)
