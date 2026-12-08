@@ -87,6 +87,9 @@ class PersonalRuntime(private val app: MikaApp) {
         override fun remember(text: String, quote: String): String {
             require(app.memory.settings().switches.value.useMemory) { "记忆已关闭，可在记忆与技能里开启。" }
             require(Regex("记住|记一下|记下来|别忘|remember", RegexOption.IGNORE_CASE).containsMatchIn(quote)) { "只有明确要求记住的内容才会存入长期记忆。" }
+            require(!PersonalMemorySafety.isSensitive(text) && !PersonalMemorySafety.isSensitive(quote)) {
+                "我可以记住一般偏好和项目相关信息，但不会把敏感个人信息存入长期记忆。"
+            }
             val source = MemorySource("user_said", quote.take(4000), "personal-main", System.currentTimeMillis())
             val result = app.memory.store().add(MemoryKind.preference, text, emptyList(), source).getOrThrow()
             return "已保存：" + result.item.content
