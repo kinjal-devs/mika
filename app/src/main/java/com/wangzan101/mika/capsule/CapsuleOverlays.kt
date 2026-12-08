@@ -119,18 +119,17 @@ internal fun CapsuleController.CapsuleOverlay() {
     MikaTheme(reduceMotion = animationsOff(context)) {
         // 收起时放收起动效,播完才换成贴边半圆([finishTuck]);[tuckPending] 那一帧也别把一颗再放出来。
         // 从半圆拖出来这一下直接到位(instant)
-        OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
+        OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(0.5f, 0f) },
             onClosed = { finishTuck() }, instant = revealInstant) {
-            CapsuleContent(
+            MikaIslandContent(
                 v,
                 onTap = ::tapCapsule,
                 onSendScreen = ::previewScreen,
                 flash = flash,
                 onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
                 onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
-                side = dock.side,
                 tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensMika = n?.opensMika == true),
-                onSwapSide = if (v.kind == CapsuleKind.HandedOver) null else ::swapSide,
+                onSwapSide = null,
                 alpha = alpha,
                 holding = talking && talk.byTouch,
                 onTalk = if (canTalk()) ::toggleTalk else null,

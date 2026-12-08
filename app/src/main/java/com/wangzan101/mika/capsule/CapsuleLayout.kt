@@ -28,6 +28,8 @@ internal fun CapsuleController.cardArea(): DockArea? = area(at = cardImeTop)
 
 internal fun CapsuleController.room() = dp(CapsuleShadowRoom.value.toInt())
 
+internal fun CapsuleController.isIsland() = true
+
 internal fun CapsuleController.isBar() = view?.kind == CapsuleKind.HandedOver
 
 /**
@@ -40,8 +42,8 @@ internal fun CapsuleController.place() {
     val a = area() ?: return
     placeCard()
     val h = w.height.coerceAtLeast(dp(PILL_DP))
-    if (isBar()) {
-        placedY = CapsuleDocking.fitY(CapsuleDocking.y(barFraction, a, dp(BAR_DP)), a, h)
+    if (isIsland()) {
+        placedY = CapsuleDocking.fitY(CapsuleDocking.y(barFraction, a, h), a, h)
         w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, placedY))
         return
     }
