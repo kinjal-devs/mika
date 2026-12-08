@@ -364,4 +364,21 @@ class PersonalAgentTest {
         assertEquals("cancelled", store.state.value.tasks.single().status)
     }
 
+    @Test fun emptyModelReplyIsShownAsAnErrorAndDoesNotLeaveMessagePending() = runTest {
+        val store = Store()
+        val agent = PersonalAgent(store, backgroundScope, {
+            Model { ModelReply(emptyList(), StopReason.EndTurn, null) }
+        }, Actions())
+
+        agent.send("请回答这个问题")
+        runCurrent()
+
+        val userMessage = store.state.value.messages.single { it.role == "user" }
+        val errorMessage = store.state.value.messages.single { it.role == "assistant" }
+        assertTrue(userMessage.handled)
+        assertTrue(errorMessage.error)
+        assertEquals("empty_reply", errorMessage.systemType)
+        assertTrue(errorMessage.text.isNotBlank())
+    }
+
 }
