@@ -453,7 +453,7 @@ class CapsuleController(
             val a = area() ?: return
             if (!dragging) return
             val y = CapsuleDocking.fitY(dragStartY + dy.toInt(), a, w.height)
-            if (isBar()) w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, y))
+            if (isIsland()) w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, y))
             else w.place(OverlayPlacement(Gravity.TOP or Gravity.LEFT, CapsuleDocking.dragX(dragStartX + dx.toInt(), a, w.width), y))
         }
 
@@ -468,8 +468,8 @@ class CapsuleController(
             dragging = false
             revealInstant = false
             val y = CapsuleDocking.fitY(dragStartY + dy.toInt(), a, w.height)
-            if (isBar()) {
-                barFraction = CapsuleDocking.fraction(y, a, dp(BAR_DP))
+            if (isIsland()) {
+                barFraction = CapsuleDocking.fraction(y, a, w.height)
                 place()
                 return
             }
