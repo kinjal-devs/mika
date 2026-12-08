@@ -30,15 +30,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Unit tests and independent test APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PdevInstall --stacktrace
+      - name: Unit tests and optimized device-installable APK
+        run: ./gradlew :app:testDebugUnitTest :app:assemblePerf -PdevInstall --stacktrace
       - name: Prepare download
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/test-apk
           task_apk_name="Mika-Dev-${GITHUB_SHA::7}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
+          cp app/build/outputs/apk/perf/app-perf.apk "dist/test-apk/${task_apk_name}"
+          apksigner verify --verbose --print-certs "dist/test-apk/${task_apk_name}"
+          zipalign -c -v 4 "dist/test-apk/${task_apk_name}"
           (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           {
             printf '%s\n' '## Mika Dev test APK'
